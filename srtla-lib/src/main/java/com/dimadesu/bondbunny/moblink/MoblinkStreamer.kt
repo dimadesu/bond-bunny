@@ -133,7 +133,7 @@ class MoblinkStreamer(
         val sched = Executors.newSingleThreadScheduledExecutor { r ->
             Thread(r, "MoblinkStatusPoller").also { it.isDaemon = true }
         }
-        sched.scheduleAtFixedRate(
+        sched.scheduleWithFixedDelay(
             { updateStatus() },
             STATUS_POLL_INTERVAL_SECONDS,
             STATUS_POLL_INTERVAL_SECONDS,
