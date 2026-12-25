@@ -9,7 +9,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-public class UrlItemView extends LinearLayout {
+public final class UrlItemView extends LinearLayout {
     private TextView labelView;
     private TextView urlTextView;
     private View urlLayout;

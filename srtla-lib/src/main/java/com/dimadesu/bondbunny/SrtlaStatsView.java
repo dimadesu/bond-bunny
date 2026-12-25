@@ -30,7 +30,7 @@ import java.util.Locale;
  * <p>Call {@link #startStatsUpdates()} in your Activity's {@code onResume()} and
  * {@link #stopStatsUpdates()} in {@code onPause()}.</p>
  */
-public class SrtlaStatsView extends LinearLayout {
+public final class SrtlaStatsView extends LinearLayout {
 
     private static final String TAG = "SrtlaStatsView";
 
