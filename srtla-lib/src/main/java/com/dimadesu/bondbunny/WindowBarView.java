@@ -16,6 +16,8 @@ public class WindowBarView extends View {
     private Paint barPaint;
     private Paint backgroundPaint;
     private Paint borderPaint;
+    private final RectF bgRect = new RectF();
+    private final RectF barRect = new RectF();
     
     private static final int MAX_WINDOW_SIZE = 60000;
     private static final int BAR_HEIGHT_DP = 12; // Fixed height in dp
@@ -33,7 +35,10 @@ public class WindowBarView extends View {
     }
     
     private void init() {
+        int barColor = Color.parseColor("#5b9bd5"); // Medium blue
+
         barPaint = new Paint();
+        barPaint.setColor(barColor);
         barPaint.setStyle(Paint.Style.FILL);
         barPaint.setAntiAlias(true);
         
@@ -42,6 +47,7 @@ public class WindowBarView extends View {
         backgroundPaint.setStyle(Paint.Style.FILL);
         
         borderPaint = new Paint();
+        borderPaint.setColor(barColor);
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(2);
         borderPaint.setAntiAlias(true);
@@ -67,20 +73,16 @@ public class WindowBarView extends View {
         int height = getHeight();
         
         // Draw background
-        RectF bgRect = new RectF(0, 0, width, height);
+        bgRect.set(0, 0, width, height);
         canvas.drawRoundRect(bgRect, 4, 4, backgroundPaint);
         
         // Calculate window ratio
         float windowRatio = Math.min((float) windowSize / MAX_WINDOW_SIZE, 1.0f);
         int barWidth = (int) (width * windowRatio);
         
-        // Set blue color for all bars
-        barPaint.setColor(Color.parseColor("#5b9bd5")); // Medium blue
-        borderPaint.setColor(Color.parseColor("#5b9bd5"));
-        
         // Draw bar
         if (barWidth > 0) {
-            RectF barRect = new RectF(0, 0, barWidth, height);
+            barRect.set(0, 0, barWidth, height);
             canvas.drawRoundRect(barRect, 4, 4, barPaint);
         }
         
