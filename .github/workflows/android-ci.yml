@@ -29,22 +29,16 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Install Android build tools
+      - name: Accept Android SDK licenses
         run: |
           # ubuntu-latest runners always set ANDROID_HOME with cmdline-tools preinstalled.
+          # Accepting licenses allows AGP to auto-install any SDK/NDK/CMake components not on the runner image.
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' -type f -print -quit)"
           if [[ -z "$SDKMANAGER" ]]; then
             echo "sdkmanager was not found in the installed Android SDK" >&2
             exit 1
           fi
-          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
-
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" \
-            "platforms;android-36" \
-            "build-tools;36.0.0" \
-            "ndk;29.0.14206865" \
-            "cmake;3.22.1" > /dev/null
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
