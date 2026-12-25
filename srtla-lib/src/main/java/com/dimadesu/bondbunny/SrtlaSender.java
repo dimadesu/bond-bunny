@@ -223,11 +223,6 @@ public class SrtlaSender {
      * This ensures we detect all networks even on Samsung devices where getAllNetworks() might miss some
      */
     private void setupDedicatedNetworkCallbacks() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            Log.w(TAG, "Dedicated network callbacks not available on this Android version");
-            return;
-        }
-
         Log.i(TAG, "Setting up dedicated network callbacks...");
 
         // Create and register callbacks for each network type
@@ -242,28 +237,26 @@ public class SrtlaSender {
      * Clean up dedicated network callbacks
      */
     private void teardownDedicatedNetworkCallbacks() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            try {
-                if (cellularCallback != null) {
-                    connectivityManager.unregisterNetworkCallback(cellularCallback);
-                    Log.i(TAG, "Unregistered dedicated cellular callback");
-                }
-                if (wifiCallback != null) {
-                    connectivityManager.unregisterNetworkCallback(wifiCallback);
-                    Log.i(TAG, "Unregistered dedicated WiFi callback");
-                }
-                if (ethernetCallback != null) {
-                    connectivityManager.unregisterNetworkCallback(ethernetCallback);
-                    Log.i(TAG, "Unregistered dedicated ethernet callback");
-                }
-            } catch (Exception e) {
-                Log.w(TAG, "Error unregistering dedicated network callbacks", e);
+        try {
+            if (cellularCallback != null) {
+                connectivityManager.unregisterNetworkCallback(cellularCallback);
+                Log.i(TAG, "Unregistered dedicated cellular callback");
             }
-
-            cellularCallback = null;
-            wifiCallback = null;
-            ethernetCallback = null;
+            if (wifiCallback != null) {
+                connectivityManager.unregisterNetworkCallback(wifiCallback);
+                Log.i(TAG, "Unregistered dedicated WiFi callback");
+            }
+            if (ethernetCallback != null) {
+                connectivityManager.unregisterNetworkCallback(ethernetCallback);
+                Log.i(TAG, "Unregistered dedicated ethernet callback");
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Error unregistering dedicated network callbacks", e);
         }
+
+        cellularCallback = null;
+        wifiCallback = null;
+        ethernetCallback = null;
     }
 
     /**
