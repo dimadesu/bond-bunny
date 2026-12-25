@@ -135,12 +135,11 @@ public class UrlBuilderActivity extends Activity {
 
     private void updateNetworkInfo() {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        String port = prefs.getString(PREF_LISTEN_PORT, "6000").trim();
-        String streamId = prefs.getString(PREF_STREAM_ID, "").trim();
-        String streamParam = streamId.isEmpty() ? "" : "?streamid=" + streamId;
+        String port = prefs.getString(PREF_LISTEN_PORT, "6000");
+        String streamId = prefs.getString(PREF_STREAM_ID, "");
 
         // Localhost is always shown
-        String localUrl = "srt://localhost:" + port + streamParam;
+        String localUrl = buildSrtUrl("localhost", port, streamId);
         urlLocalhost.setUrl(localUrl);
 
         // Collect all non-loopback, non-cellular IPv4 interfaces
@@ -151,9 +150,16 @@ public class UrlBuilderActivity extends Activity {
         for (InterfaceInfo info : interfaces) {
             UrlItemView item = new UrlItemView(this);
             item.setLabel(info.name);
-            item.setUrl("srt://" + info.ip + ":" + port + streamParam);
+            item.setUrl(buildSrtUrl(info.ip, port, streamId));
             networkUrlsContainer.addView(item);
         }
+    }
+
+    static String buildSrtUrl(String host, String port, String streamId) {
+        String trimmedPort = port.trim();
+        String trimmedStreamId = streamId.trim();
+        String streamParam = trimmedStreamId.isEmpty() ? "" : "?streamid=" + trimmedStreamId;
+        return "srt://" + host + ":" + trimmedPort + streamParam;
     }
 
     /**
@@ -187,7 +193,7 @@ public class UrlBuilderActivity extends Activity {
         return result;
     }
 
-    private boolean isCellularInterface(String interfaceName) {
+    static boolean isCellularInterface(String interfaceName) {
         String lower = interfaceName.toLowerCase(Locale.ROOT);
         for (String prefix : CELLULAR_PREFIXES) {
             if (lower.startsWith(prefix)) {

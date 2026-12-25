@@ -572,23 +572,31 @@ public class SrtlaSender {
         return NativeSrtlaJni.createUdpSocketNative();
     }
 
-    private String allocateRelayVirtualIp() {
+    static String allocateRelayVirtualIp(java.util.Set<Integer> usedSlots) {
         for (int i = 1; i <= 254; i++) {
-            if (usedRelaySlots.add(i)) {
+            if (usedSlots.add(i)) {
                 return RELAY_IP_PREFIX + i;
             }
         }
         return null;
     }
 
-    private void freeRelayVirtualIp(String virtualIp) {
+    private String allocateRelayVirtualIp() {
+        return allocateRelayVirtualIp(usedRelaySlots);
+    }
+
+    static void freeRelayVirtualIp(java.util.Set<Integer> usedSlots, String virtualIp) {
         if (virtualIp != null && virtualIp.startsWith(RELAY_IP_PREFIX)) {
             try {
-                usedRelaySlots.remove(Integer.parseInt(virtualIp.substring(RELAY_IP_PREFIX.length())));
+                usedSlots.remove(Integer.parseInt(virtualIp.substring(RELAY_IP_PREFIX.length())));
             } catch (NumberFormatException ignored) {
                 // not a relay slot
             }
         }
+    }
+
+    private void freeRelayVirtualIp(String virtualIp) {
+        freeRelayVirtualIp(usedRelaySlots, virtualIp);
     }
 
     // -------------------------------------------------------------------------
@@ -735,7 +743,7 @@ public class SrtlaSender {
     /**
      * Get virtual IP for a given network type
      */
-    private String getVirtualIPForNetworkType(String networkType) {
+    static String getVirtualIPForNetworkType(String networkType) {
         switch (networkType) {
             case "WIFI":
                 return "10.0.1.1";
@@ -751,7 +759,7 @@ public class SrtlaSender {
     /**
      * Get network type ID for a given network type
      */
-    private int getNetworkTypeId(String networkType) {
+    static int getNetworkTypeId(String networkType) {
         switch (networkType) {
             case "WIFI":
                 return 1;

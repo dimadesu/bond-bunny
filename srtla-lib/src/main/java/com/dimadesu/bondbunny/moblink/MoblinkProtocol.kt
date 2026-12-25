@@ -119,4 +119,4 @@ private fun sha256(value: String): ByteArray =
     MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
 
 private fun base64(bytes: ByteArray): String =
-    android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+    kotlin.io.encoding.Base64.encode(bytes)

@@ -416,9 +416,7 @@ public class MainActivity extends Activity {
             
             // Validate port numbers
             try {
-                int srtlaPortNum = Integer.parseInt(srtlaPort);
-                int listenPortNum = Integer.parseInt(listenPort);
-                if (srtlaPortNum < 1 || srtlaPortNum > 65535 || listenPortNum < 1 || listenPortNum > 65535) {
+                if (!isValidPort(srtlaPort) || !isValidPort(listenPort)) {
                     showError("Port numbers must be between 1 and 65535");
                     textStatus.setText("❌ Invalid port number range");
                     return;
@@ -548,6 +546,11 @@ public class MainActivity extends Activity {
             // Clear connections display when not running
             srtlaStatsView.stopStatsUpdates();
         }
+    }
+
+    static boolean isValidPort(String portText) {
+        int port = Integer.parseInt(portText);
+        return port >= 1 && port <= 65535;
     }
 }
 

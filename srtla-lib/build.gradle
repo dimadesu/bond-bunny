@@ -51,10 +51,16 @@ android {
         // Library UI is English-only; silence i18n hardcoded string warnings
         disable 'HardcodedText', 'SetTextI18n'
     }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
 }
 
 dependencies {
     // Moblink streamer: WebSocket server + JSON protocol
     implementation 'org.java-websocket:Java-WebSocket:1.6.1'
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0'
+
+    testImplementation 'junit:junit:4.13.2'
 }
