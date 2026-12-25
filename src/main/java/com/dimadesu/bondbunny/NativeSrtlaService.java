@@ -1,5 +1,6 @@
 package com.dimadesu.bondbunny;
 
+import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -32,6 +33,8 @@ public class NativeSrtlaService extends Service {
     private static boolean isServiceRunning = false;
 
     /** Shared SrtlaEngine singleton — used by both MainActivity and this service. */
+    // Holds applicationContext (see getSharedEngine), not an Activity/Service context.
+    @SuppressLint("StaticFieldLeak")
     private static SrtlaEngine sharedEngine;
 
     public static synchronized SrtlaEngine getSharedEngine(Context context) {

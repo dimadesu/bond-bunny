@@ -1,5 +1,6 @@
 package com.dimadesu.bondbunny;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.LinkAddress;
@@ -176,6 +177,8 @@ public class SrtlaSender {
     // Lock management
     // -------------------------------------------------------------------------
 
+    // Held for the duration of an active streaming session and released in releaseLocks().
+    @SuppressLint("WakelockTimeout")
     private void acquireLocks() {
         // Acquire wakelock to keep CPU awake during network operations
         PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
