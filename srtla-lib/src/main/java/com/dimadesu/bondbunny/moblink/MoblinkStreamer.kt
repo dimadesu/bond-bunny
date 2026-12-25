@@ -248,7 +248,7 @@ class MoblinkStreamer(
     private fun randomString(): String {
         val bytes = ByteArray(32)
         secureRandom.nextBytes(bytes)
-        return android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+        return kotlin.io.encoding.Base64.encode(bytes)
     }
 
     // -------------------------------------------------------------------------
