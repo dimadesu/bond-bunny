@@ -1,7 +1,7 @@
 plugins {
     id 'com.android.library'
-    id 'org.jetbrains.kotlin.android' version '2.0.21'
-    id 'org.jetbrains.kotlin.plugin.serialization' version '2.0.21'
+    id 'org.jetbrains.kotlin.android' version '2.2.21'
+    id 'org.jetbrains.kotlin.plugin.serialization' version '2.2.21'
 }
 
 group = 'com.dimadesu.bondbunny'
@@ -55,6 +55,6 @@ android {
 
 dependencies {
     // Moblink streamer: WebSocket server + JSON protocol
-    implementation 'org.java-websocket:Java-WebSocket:1.5.7'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3'
+    implementation 'org.java-websocket:Java-WebSocket:1.6.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0'
 }
