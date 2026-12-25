@@ -14,6 +14,7 @@ import com.dimadesu.bondbunny.moblink.ThermalState;
 import com.dimadesu.bondbunny.srtlalib.R;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Self-contained view that polls native SRTLA stats every second and renders them.
@@ -29,7 +30,7 @@ import java.util.List;
  * <p>Call {@link #startStatsUpdates()} in your Activity's {@code onResume()} and
  * {@link #stopStatsUpdates()} in {@code onPause()}.</p>
  */
-public class SrtlaStatsView extends LinearLayout {
+public final class SrtlaStatsView extends LinearLayout {
 
     private static final String TAG = "SrtlaStatsView";
 
@@ -235,7 +236,7 @@ public class SrtlaStatsView extends LinearLayout {
             // Check retry state first - regardless of isConnected (handles server stops)
             if (isRetrying || retryCount > 0) {
                 // Show retry status
-                String statusMessage = String.format("🔄 Reconnecting... (attempt %d)", retryCount > 0 ? retryCount : 1);
+                String statusMessage = String.format(Locale.getDefault(), "🔄 Reconnecting... (attempt %d)", retryCount > 0 ? retryCount : 1);
                 textTotalBitrate.setText(statusMessage);
                 textTotalBitrate.setVisibility(View.VISIBLE);
                 
@@ -386,6 +387,7 @@ public class SrtlaStatsView extends LinearLayout {
                 // Set stats text
                 TextView statsTextView = connectionView.findViewById(R.id.connection_stats_text);
                 String statsDisplay = String.format(
+                    Locale.getDefault(),
                     "Bitrate: %s  %s\nPackets in-flight: %,d\nRTT: %s\nWindow: %,d / 60,000",
                     bitrate, load, inFlight, rtt, windowSize
                 );

@@ -1,5 +1,6 @@
 package com.dimadesu.bondbunny;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.LinkAddress;
@@ -18,6 +19,7 @@ import java.io.IOException;
 import java.net.DatagramSocket;
 import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
@@ -175,6 +177,8 @@ public class SrtlaSender {
     // Lock management
     // -------------------------------------------------------------------------
 
+    // Held for the duration of an active streaming session and released in releaseLocks().
+    @SuppressLint("WakelockTimeout")
     private void acquireLocks() {
         // Acquire wakelock to keep CPU awake during network operations
         PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
@@ -187,7 +191,13 @@ public class SrtlaSender {
         // Acquire Wi-Fi lock to maintain high-performance Wi-Fi
         WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
         if (wifiManager != null) {
-            wifiLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "SRTLA::WifiLock");
+            // WIFI_MODE_FULL_HIGH_PERF is deprecated in API 29+, where WIFI_MODE_FULL_LOW_LATENCY
+            // is used instead; kept as fallback for API 24-28 (javac doesn't understand SDK_INT guards).
+            @SuppressWarnings("deprecation")
+            int wifiLockMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                    : WifiManager.WIFI_MODE_FULL_HIGH_PERF;
+            wifiLock = wifiManager.createWifiLock(wifiLockMode, "SRTLA::WifiLock");
             wifiLock.acquire();
             Log.i(TAG, "Wi-Fi lock acquired");
         }
@@ -216,11 +226,6 @@ public class SrtlaSender {
      * This ensures we detect all networks even on Samsung devices where getAllNetworks() might miss some
      */
     private void setupDedicatedNetworkCallbacks() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            Log.w(TAG, "Dedicated network callbacks not available on this Android version");
-            return;
-        }
-
         Log.i(TAG, "Setting up dedicated network callbacks...");
 
         // Create and register callbacks for each network type
@@ -235,28 +240,26 @@ public class SrtlaSender {
      * Clean up dedicated network callbacks
      */
     private void teardownDedicatedNetworkCallbacks() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            try {
-                if (cellularCallback != null) {
-                    connectivityManager.unregisterNetworkCallback(cellularCallback);
-                    Log.i(TAG, "Unregistered dedicated cellular callback");
-                }
-                if (wifiCallback != null) {
-                    connectivityManager.unregisterNetworkCallback(wifiCallback);
-                    Log.i(TAG, "Unregistered dedicated WiFi callback");
-                }
-                if (ethernetCallback != null) {
-                    connectivityManager.unregisterNetworkCallback(ethernetCallback);
-                    Log.i(TAG, "Unregistered dedicated ethernet callback");
-                }
-            } catch (Exception e) {
-                Log.w(TAG, "Error unregistering dedicated network callbacks", e);
+        try {
+            if (cellularCallback != null) {
+                connectivityManager.unregisterNetworkCallback(cellularCallback);
+                Log.i(TAG, "Unregistered dedicated cellular callback");
             }
-
-            cellularCallback = null;
-            wifiCallback = null;
-            ethernetCallback = null;
+            if (wifiCallback != null) {
+                connectivityManager.unregisterNetworkCallback(wifiCallback);
+                Log.i(TAG, "Unregistered dedicated WiFi callback");
+            }
+            if (ethernetCallback != null) {
+                connectivityManager.unregisterNetworkCallback(ethernetCallback);
+                Log.i(TAG, "Unregistered dedicated ethernet callback");
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Error unregistering dedicated network callbacks", e);
         }
+
+        cellularCallback = null;
+        wifiCallback = null;
+        ethernetCallback = null;
     }
 
     /**
@@ -267,16 +270,16 @@ public class SrtlaSender {
             @Override
             public void onAvailable(Network network) {
                 try {
-                    Log.i(TAG, "DEDICATED: Got " + networkTypeName.toLowerCase() + " network available: " + network);
+                    Log.i(TAG, "DEDICATED: Got " + networkTypeName.toLowerCase(Locale.ROOT) + " network available: " + network);
                     handleDedicatedNetworkAvailable(network, networkTypeName, "");
                 } catch (Exception e) {
-                    Log.e(TAG, "Error in dedicated " + networkTypeName.toLowerCase() + " callback", e);
+                    Log.e(TAG, "Error in dedicated " + networkTypeName.toLowerCase(Locale.ROOT) + " callback", e);
                 }
             }
 
             @Override
             public void onLost(Network network) {
-                Log.i(TAG, "DEDICATED: Lost " + networkTypeName.toLowerCase() + " network: " + network);
+                Log.i(TAG, "DEDICATED: Lost " + networkTypeName.toLowerCase(Locale.ROOT) + " network: " + network);
                 handleDedicatedNetworkLost(network, networkTypeName);
             }
 
@@ -298,7 +301,7 @@ public class SrtlaSender {
                         Log.d(TAG, "DEDICATED: " + networkTypeName + " capabilities changed but IP unchanged, skipping recreation");
                     }
                 } catch (Exception e) {
-                    Log.e(TAG, "Error in " + networkTypeName.toLowerCase() + " capabilities changed callback", e);
+                    Log.e(TAG, "Error in " + networkTypeName.toLowerCase(Locale.ROOT) + " capabilities changed callback", e);
                 }
             }
         };
@@ -312,7 +315,7 @@ public class SrtlaSender {
             connectivityManager.requestNetwork(request, callback);
             Log.i(TAG, "Registered dedicated " + networkTypeName + " network callback");
         } catch (Exception e) {
-            Log.e(TAG, "Failed to register " + networkTypeName.toLowerCase() + " callback", e);
+            Log.e(TAG, "Failed to register " + networkTypeName.toLowerCase(Locale.ROOT) + " callback", e);
         }
 
         return callback;
