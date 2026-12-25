@@ -46,6 +46,11 @@ android {
             version = "3.22.1"
         }
     }
+
+    lint {
+        // Library UI is English-only; silence i18n hardcoded string warnings
+        disable 'HardcodedText', 'SetTextI18n'
+    }
 }
 
 dependencies {
