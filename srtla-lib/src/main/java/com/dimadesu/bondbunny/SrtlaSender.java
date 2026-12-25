@@ -191,6 +191,9 @@ public class SrtlaSender {
         // Acquire Wi-Fi lock to maintain high-performance Wi-Fi
         WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
         if (wifiManager != null) {
+            // WIFI_MODE_FULL_HIGH_PERF is deprecated in API 29+, where WIFI_MODE_FULL_LOW_LATENCY
+            // is used instead; kept as fallback for API 24-28 (javac doesn't understand SDK_INT guards).
+            @SuppressWarnings("deprecation")
             int wifiLockMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
                     ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY
                     : WifiManager.WIFI_MODE_FULL_HIGH_PERF;
