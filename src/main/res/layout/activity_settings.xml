@@ -31,6 +31,7 @@
       android:layout_height="wrap_content"
       android:hint="6000 (SRT client connects here)"
       android:inputType="number"
+      android:importantForAutofill="no"
       android:layout_marginBottom="12dp" />
 
     <TextView
@@ -45,6 +46,7 @@
       android:layout_height="wrap_content"
       android:hint="10.0.0.1"
       android:inputType="text"
+      android:importantForAutofill="no"
       android:layout_marginBottom="12dp" />
 
     <TextView
@@ -59,6 +61,7 @@
       android:layout_height="wrap_content"
       android:hint="5000"
       android:inputType="number"
+      android:importantForAutofill="no"
       android:layout_marginBottom="12dp" />
 
     <!-- Moblink -->
@@ -108,6 +111,7 @@
       android:layout_height="wrap_content"
       android:hint="Relays connect using this password"
       android:inputType="textVisiblePassword"
+      android:importantForAutofill="no"
       android:layout_marginBottom="12dp" />
 
     <TextView
@@ -122,6 +126,7 @@
       android:layout_height="wrap_content"
       android:hint="7788"
       android:inputType="number"
+      android:importantForAutofill="no"
       android:layout_marginBottom="12dp" />
 
     <!-- Classic SRTLA Algorithm Toggle -->
