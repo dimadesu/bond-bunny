@@ -17,6 +17,7 @@ import java.net.NetworkInterface;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Locale;
 
 public class UrlBuilderActivity extends Activity {
     private static final String PREFS_NAME = "SrtlaAppPrefs";
@@ -187,7 +188,7 @@ public class UrlBuilderActivity extends Activity {
     }
 
     private boolean isCellularInterface(String interfaceName) {
-        String lower = interfaceName.toLowerCase();
+        String lower = interfaceName.toLowerCase(Locale.ROOT);
         for (String prefix : CELLULAR_PREFIXES) {
             if (lower.startsWith(prefix)) {
                 return true;

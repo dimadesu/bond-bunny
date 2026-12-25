@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.net.DatagramSocket;
 import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
@@ -270,16 +271,16 @@ public class SrtlaSender {
             @Override
             public void onAvailable(Network network) {
                 try {
-                    Log.i(TAG, "DEDICATED: Got " + networkTypeName.toLowerCase() + " network available: " + network);
+                    Log.i(TAG, "DEDICATED: Got " + networkTypeName.toLowerCase(Locale.ROOT) + " network available: " + network);
                     handleDedicatedNetworkAvailable(network, networkTypeName, "");
                 } catch (Exception e) {
-                    Log.e(TAG, "Error in dedicated " + networkTypeName.toLowerCase() + " callback", e);
+                    Log.e(TAG, "Error in dedicated " + networkTypeName.toLowerCase(Locale.ROOT) + " callback", e);
                 }
             }
 
             @Override
             public void onLost(Network network) {
-                Log.i(TAG, "DEDICATED: Lost " + networkTypeName.toLowerCase() + " network: " + network);
+                Log.i(TAG, "DEDICATED: Lost " + networkTypeName.toLowerCase(Locale.ROOT) + " network: " + network);
                 handleDedicatedNetworkLost(network, networkTypeName);
             }
 
@@ -301,7 +302,7 @@ public class SrtlaSender {
                         Log.d(TAG, "DEDICATED: " + networkTypeName + " capabilities changed but IP unchanged, skipping recreation");
                     }
                 } catch (Exception e) {
-                    Log.e(TAG, "Error in " + networkTypeName.toLowerCase() + " capabilities changed callback", e);
+                    Log.e(TAG, "Error in " + networkTypeName.toLowerCase(Locale.ROOT) + " capabilities changed callback", e);
                 }
             }
         };
@@ -315,7 +316,7 @@ public class SrtlaSender {
             connectivityManager.requestNetwork(request, callback);
             Log.i(TAG, "Registered dedicated " + networkTypeName + " network callback");
         } catch (Exception e) {
-            Log.e(TAG, "Failed to register " + networkTypeName.toLowerCase() + " callback", e);
+            Log.e(TAG, "Failed to register " + networkTypeName.toLowerCase(Locale.ROOT) + " callback", e);
         }
 
         return callback;

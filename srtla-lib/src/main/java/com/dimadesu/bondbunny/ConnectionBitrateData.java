@@ -1,5 +1,7 @@
 package com.dimadesu.bondbunny;
 
+import java.util.Locale;
+
 /**
  * Data class to hold per-connection bitrate information
  */
@@ -26,7 +28,7 @@ public class ConnectionBitrateData {
     
     @Override
     public String toString() {
-        return String.format("%s (%s): %.2f Mbps (%d%% load, %d pkts window, %d in-flight, %s)", 
+        return String.format(Locale.ROOT, "%s (%s): %.2f Mbps (%d%% load, %d pkts window, %d in-flight, %s)", 
                            connectionType, connectionIP, bitrateMbps, loadPercentage, windowSize, inFlightPackets, 
                            isActive ? "ACTIVE" : "INACTIVE");
     }
