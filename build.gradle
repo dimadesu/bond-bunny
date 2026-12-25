@@ -80,6 +80,8 @@ android {
 dependencies {
     implementation 'androidx.core:core:1.17.0'
     implementation project(':srtla-lib')
+
+    testImplementation 'junit:junit:4.13.2'
 }
 
 // Custom AAB output names - create copy so Android Studio can still locate original
