@@ -288,9 +288,9 @@ class SrtlaEngine(private val context: Context) {
             publishRelays()
         }
 
-        override fun onRelayTunnelReady(relayId: String, name: String, host: String, port: Int) {
-            Log.i(TAG, "Moblink relay tunnel ready: '$name' @ $host:$port")
-            sender?.addMoblinkRelay(relayId, name, host, port)
+        override fun onRelayTunnelReady(relayId: String, name: String, relayHost: String, relayPort: Int) {
+            Log.i(TAG, "Moblink relay tunnel ready: '$name' @ $relayHost:$relayPort")
+            sender?.addMoblinkRelay(relayId, name, relayHost, relayPort)
             synchronized(relayLock) {
                 val existing = relayMap[relayId]
                 relayMap[relayId] = (existing ?: RelayInfo(relayId, name, null, null, false))
@@ -299,8 +299,8 @@ class SrtlaEngine(private val context: Context) {
             publishRelays()
         }
 
-        override fun onRelayTunnelClosed(relayId: String, host: String, port: Int) {
-            Log.i(TAG, "Moblink relay tunnel closed: $relayId @ $host:$port")
+        override fun onRelayTunnelClosed(relayId: String, relayHost: String, relayPort: Int) {
+            Log.i(TAG, "Moblink relay tunnel closed: $relayId @ $relayHost:$relayPort")
             sender?.removeMoblinkRelay(relayId)
             val changed = synchronized(relayLock) {
                 val existing = relayMap[relayId]
