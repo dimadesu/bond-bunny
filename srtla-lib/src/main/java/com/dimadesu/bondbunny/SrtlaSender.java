@@ -187,7 +187,10 @@ public class SrtlaSender {
         // Acquire Wi-Fi lock to maintain high-performance Wi-Fi
         WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
         if (wifiManager != null) {
-            wifiLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "SRTLA::WifiLock");
+            int wifiLockMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                    : WifiManager.WIFI_MODE_FULL_HIGH_PERF;
+            wifiLock = wifiManager.createWifiLock(wifiLockMode, "SRTLA::WifiLock");
             wifiLock.acquire();
             Log.i(TAG, "Wi-Fi lock acquired");
         }
