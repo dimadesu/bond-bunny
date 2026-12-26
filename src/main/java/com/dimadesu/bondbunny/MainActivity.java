@@ -14,6 +14,7 @@ import android.text.TextWatcher;
 import android.text.Editable;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -44,7 +45,9 @@ public class MainActivity extends Activity {
     private static final String PREF_LISTEN_PORT = "listen_port";
     private static final String PREF_STREAM_ID = "stream_id";
     private static final String PREF_AUTO_START = "auto_start_service";
+    private static final String STATE_SCROLL_Y = "scroll_y";
     
+    private ScrollView scrollMain;
     private TextView textStatus;
     private TextView textError;
     private SrtlaStatsView srtlaStatsView;
@@ -54,6 +57,7 @@ public class MainActivity extends Activity {
     private Button buttonNativeSrtla;
     private Switch switchAutoStart;
     private boolean serviceRunning = false;
+    private int pendingScrollY = -1;
     private android.os.Handler uiHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     
     // Debounce mechanism for start/stop button
@@ -79,6 +83,9 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         
         initViews();
+        if (savedInstanceState != null) {
+            pendingScrollY = savedInstanceState.getInt(STATE_SCROLL_Y, -1);
+        }
         initializeReceivers();
         // Request runtime permissions at app start (POST_NOTIFICATIONS on Android 13+,
         // ACCESS_LOCAL_NETWORK on Android 17+) so Start button / Moblink / LAN SRT inputs work seamlessly
@@ -113,6 +120,7 @@ public class MainActivity extends Activity {
     }
     
     private void initViews() {
+        scrollMain = findViewById(R.id.scroll_main);
         textStatus = findViewById(R.id.text_status);
         textError = findViewById(R.id.text_error);
         srtlaStatsView = findViewById(R.id.srtla_stats_view);
@@ -152,6 +160,7 @@ public class MainActivity extends Activity {
         outState.putString("srtla_port", prefs.getString(PREF_SRTLA_PORT, "5000"));
         outState.putString("stream_id", getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(PREF_STREAM_ID, ""));
         outState.putBoolean("service_running", serviceRunning);
+        outState.putInt(STATE_SCROLL_Y, scrollMain.getScrollY());
     }
     
     @Override
@@ -193,6 +202,13 @@ public class MainActivity extends Activity {
         checkServiceState();
         // Also check native SRTLA state
         updateNativeSrtlaUI();
+
+        // Restore scroll position after dynamic relays/stats views are repopulated
+        if (pendingScrollY > 0) {
+            final int targetScrollY = pendingScrollY;
+            pendingScrollY = -1;
+            scrollMain.post(() -> scrollMain.scrollTo(0, targetScrollY));
+        }
     }
     
     @Override
