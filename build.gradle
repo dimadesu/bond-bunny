@@ -1,3 +1,10 @@
+buildscript {
+    dependencies {
+        // Align AGP 9 built-in Kotlin version with LifeStreamer and StreamPack (Kotlin 2.4.10)
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.10'
+    }
+}
+
 plugins {
     id 'com.android.application' version '9.5.3'
 }

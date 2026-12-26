@@ -389,8 +389,7 @@ class MoblinkStreamer(
             Log.i(TAG, "Starting tunnel for relay '$relayName' → $address:$dstPort")
             performRequest(RequestData(startTunnel = StartTunnelRequest(address, dstPort))) { response ->
                 val tunnel = response.data?.startTunnel ?: return@performRequest
-                val host = (conn.remoteSocketAddress as? InetSocketAddress)
-                    ?.address?.hostAddress ?: return@performRequest
+                val host = conn.remoteSocketAddress?.address?.hostAddress ?: return@performRequest
                 tunnelHost = host
                 tunnelPort = tunnel.port
                 Log.i(TAG, "Relay '$relayName' tunnel ready: $host:${tunnel.port}")
