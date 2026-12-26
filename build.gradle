@@ -1,5 +1,5 @@
 plugins {
-    id 'com.android.application' version '8.12.3'
+    id 'com.android.application' version '9.5.3'
 }
 
 android {
@@ -42,24 +42,9 @@ android {
         }
     }
     
-    // Custom APK output names
-    applicationVariants.all { variant ->
-        variant.outputs.all { output ->
-            def versionName = variant.versionName
-            def buildType = variant.buildType.name
-            outputFileName = "Bond-Bunny-v${versionName}-${buildType}.apk"
-        }
-    }
-
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
-    }
-
-    java {
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(21)
-        }
     }
 
     packaging {
@@ -77,6 +62,12 @@ android {
     }
 }
 
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
 dependencies {
     implementation 'androidx.core:core:1.17.0'
     implementation project(':srtla-lib')
@@ -84,16 +75,59 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
 
-// Custom AAB output names - create copy so Android Studio can still locate original
+// Custom APK and AAB output names - create copy so Android Studio can still locate original
 afterEvaluate {
+    def appVersionName = android.defaultConfig.versionName
+    def appRootName = rootProject.name
+    def projectRootDir = projectDir
+    def buildOutputDir = layout.buildDirectory.asFile.get()
+    def injectedDir = project.findProperty("android.injected.apk.location")?.toString()
+
+    ["debug", "release"].each { buildType ->
+        def capBuildType = buildType.capitalize()
+        def apkFileName = "${appRootName}-${buildType}.apk"
+        def newName = "Bond-Bunny-v${appVersionName}-${buildType}.apk"
+        def candidates = []
+        if (injectedDir != null) {
+            candidates.add(new File(injectedDir, "${buildType}/${apkFileName}"))
+            candidates.add(new File(injectedDir, apkFileName))
+        }
+        candidates.add(new File(projectRootDir, "${buildType}/${apkFileName}"))
+        candidates.add(new File(buildOutputDir, "outputs/apk/${buildType}/${apkFileName}"))
+        def uniqueCandidates = candidates.unique()
+
+        tasks.named("assemble${capBuildType}").configure {
+            doLast {
+                uniqueCandidates.each { originalApk ->
+                    if (originalApk.exists()) {
+                        def newFile = new File(originalApk.parent, newName)
+                        java.nio.file.Files.copy(originalApk.toPath(), newFile.toPath(),
+                                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                    }
+                }
+            }
+        }
+    }
+
+    def bundleFileName = "${appRootName}-release.aab"
+    def newBundleName = "Bond-Bunny-v${appVersionName}-release.aab"
+    def bundleCandidates = []
+    if (injectedDir != null) {
+        bundleCandidates.add(new File(injectedDir, "release/${bundleFileName}"))
+        bundleCandidates.add(new File(injectedDir, bundleFileName))
+    }
+    bundleCandidates.add(new File(projectRootDir, "release/${bundleFileName}"))
+    bundleCandidates.add(new File(buildOutputDir, "outputs/bundle/release/${bundleFileName}"))
+    def uniqueBundleCandidates = bundleCandidates.unique()
+
     tasks.named("bundleRelease").configure {
         doLast {
-            def originalBundle = file("${projectDir}/release/Bond Bunny-release.aab")
-            if (originalBundle.exists()) {
-                def newName = "Bond-Bunny-v${android.defaultConfig.versionName}-release.aab"
-                def newFile = new File(originalBundle.parent, newName)
-                java.nio.file.Files.copy(originalBundle.toPath(), newFile.toPath(), 
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            uniqueBundleCandidates.each { originalBundle ->
+                if (originalBundle.exists()) {
+                    def newFile = new File(originalBundle.parent, newBundleName)
+                    java.nio.file.Files.copy(originalBundle.toPath(), newFile.toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                }
             }
         }
     }
