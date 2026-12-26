@@ -43,8 +43,8 @@ android {
     }
     
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     packaging {
@@ -59,12 +59,6 @@ android {
     lint {
         // App is English-only; silence i18n hardcoded string warnings
         disable 'HardcodedText', 'SetTextI18n'
-    }
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
