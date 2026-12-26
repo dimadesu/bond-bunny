@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
-    <!-- Customize your theme here. -->
+  <style name="Base.AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+    <!-- Match system bars to the app's light background with dark icons. -->
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:statusBarColor">?android:attr/colorBackground</item>
   </style>
+
+  <style name="AppTheme" parent="Base.AppTheme" />
 </resources>
