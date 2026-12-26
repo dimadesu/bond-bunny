@@ -2,13 +2,17 @@ package com.dimadesu.bondbunny;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.EditText;
 import android.widget.Switch;
+import android.widget.Toast;
+import androidx.core.app.ActivityCompat;
 
 public class SettingsActivity extends Activity {
+    private static final int REQUEST_CODE_MOBLINK_LOCAL_NETWORK = 2001;
     private static final String PREFS_NAME = "SrtlaAppPrefs";
     private static final String PREF_LISTEN_PORT = "listen_port";
     private static final String PREF_SRTLA_HOST = "srtla_host";
@@ -126,6 +130,15 @@ public class SettingsActivity extends Activity {
         String password = editMoblinkPassword.getText().toString();
         SrtlaEngine engine = NativeSrtlaService.getSharedEngine(this);
         if (enabled && !password.isEmpty()) {
+            if (!LocalNetworkPermissionHelper.hasLocalNetworkPermission(this)) {
+                engine.stopMoblink();
+                ActivityCompat.requestPermissions(
+                    this,
+                    new String[]{LocalNetworkPermissionHelper.PERMISSION_ACCESS_LOCAL_NETWORK},
+                    REQUEST_CODE_MOBLINK_LOCAL_NETWORK
+                );
+                return;
+            }
             int port;
             try {
                 port = Integer.parseInt(editMoblinkPort.getText().toString().trim());
@@ -135,6 +148,23 @@ public class SettingsActivity extends Activity {
             engine.startMoblink(password, port);
         } else {
             engine.stopMoblink();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_CODE_MOBLINK_LOCAL_NETWORK) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                applyMoblink();
+            } else {
+                Toast.makeText(
+                    this,
+                    "Local network permission is required for Moblink relays on Android 17+",
+                    Toast.LENGTH_LONG
+                ).show();
+            }
         }
     }
 

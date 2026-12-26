@@ -7,7 +7,7 @@ group = 'com.dimadesu.bondbunny'
 
 android {
     namespace = 'com.dimadesu.bondbunny.srtlalib'
-    compileSdk 36
+    compileSdk 37
 
     defaultConfig {
         minSdk 24
