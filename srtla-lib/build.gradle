@@ -1,14 +1,13 @@
 plugins {
     id 'com.android.library'
-    id 'org.jetbrains.kotlin.android' version '2.2.21'
-    id 'org.jetbrains.kotlin.plugin.serialization' version '2.2.21'
+    id 'org.jetbrains.kotlin.plugin.serialization' version '2.2.10'
 }
 
 group = 'com.dimadesu.bondbunny'
 
 android {
     namespace = 'com.dimadesu.bondbunny.srtlalib'
-    compileSdk 36
+    compileSdk 37
 
     defaultConfig {
         minSdk 24
@@ -24,12 +23,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = '11'
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     packaging {

@@ -34,10 +34,11 @@ import android.content.IntentFilter;
 import android.content.Context;
 
 public class MainActivity extends Activity {
-    private static final int REQUEST_CODE_POST_NOTIFICATIONS = 1001;
+    private static final int REQUEST_CODE_STARTUP_PERMISSIONS = 1001;
+    private static final int REQUEST_CODE_START_SRTLA_LOCAL_NETWORK = 1002;
     private static final String PREFS_NAME = "SrtlaAppPrefs";
     private static boolean hasPostedStartupNotification = false;
-    private static boolean isRequestingNotificationPermission = false;
+    private static boolean isRequestingStartupPermissions = false;
     private static final String PREF_SRTLA_HOST = "srtla_host";
     private static final String PREF_SRTLA_PORT = "srtla_port";
     private static final String PREF_LISTEN_PORT = "listen_port";
@@ -79,8 +80,9 @@ public class MainActivity extends Activity {
         
         initViews();
         initializeReceivers();
-        // Request notification permission at app start (Android 13+) so Start button doesn't trigger it
-        checkAndRequestNotificationPermissionOnLaunch();
+        // Request runtime permissions at app start (POST_NOTIFICATIONS on Android 13+,
+        // ACCESS_LOCAL_NETWORK on Android 17+) so Start button / Moblink / LAN SRT inputs work seamlessly
+        checkAndRequestStartupPermissionsOnLaunch();
         
         // Restore service state if activity was recreated
         checkServiceState();
@@ -266,6 +268,12 @@ public class MainActivity extends Activity {
         } catch (NumberFormatException ignored) {}
 
         if (enabled && password != null && !password.isEmpty()) {
+            if (!LocalNetworkPermissionHelper.hasLocalNetworkPermission(this)) {
+                Log.w("MainActivity", "Moblink enabled, waiting for ACCESS_LOCAL_NETWORK permission");
+                NativeSrtlaService.getSharedEngine(this).stopMoblink();
+                srtlaStatsView.setRelays(null);
+                return;
+            }
             SrtlaEngine engine = NativeSrtlaService.getSharedEngine(this);
             engine.startMoblink(password, port);
             // Push current relay snapshot (may already have relays from before onPause)
@@ -298,40 +306,81 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQUEST_CODE_POST_NOTIFICATIONS) {
-            isRequestingNotificationPermission = false;
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "Notification permission granted", Toast.LENGTH_SHORT).show();
-                Log.i("MainActivity", "POST_NOTIFICATIONS granted onRequestPermissionsResult");
-                postStartupNotification();
+        if (requestCode == REQUEST_CODE_STARTUP_PERMISSIONS) {
+            isRequestingStartupPermissions = false;
+            for (int i = 0; i < permissions.length && i < grantResults.length; i++) {
+                String permission = permissions[i];
+                boolean granted = grantResults[i] == PackageManager.PERMISSION_GRANTED;
+                if (Manifest.permission.POST_NOTIFICATIONS.equals(permission)) {
+                    if (granted) {
+                        Toast.makeText(this, "Notification permission granted", Toast.LENGTH_SHORT).show();
+                        Log.i("MainActivity", "POST_NOTIFICATIONS granted onRequestPermissionsResult");
+                        postStartupNotification();
+                    } else {
+                        Log.i("MainActivity", "POST_NOTIFICATIONS denied onRequestPermissionsResult");
+                        Toast.makeText(this, "Notification permission denied", Toast.LENGTH_LONG).show();
+                    }
+                } else if (LocalNetworkPermissionHelper.PERMISSION_ACCESS_LOCAL_NETWORK.equals(permission)) {
+                    if (granted) {
+                        Log.i("MainActivity", "ACCESS_LOCAL_NETWORK granted onRequestPermissionsResult");
+                        refreshMoblink();
+                    } else {
+                        Log.i("MainActivity", "ACCESS_LOCAL_NETWORK denied onRequestPermissionsResult");
+                        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                        if (prefs.getBoolean("moblink_enabled", false)) {
+                            Toast.makeText(
+                                this,
+                                "Local network permission is required for Moblink relays and LAN SRT inputs",
+                                Toast.LENGTH_LONG
+                            ).show();
+                        }
+                    }
+                }
+            }
+        } else if (requestCode == REQUEST_CODE_START_SRTLA_LOCAL_NETWORK) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                refreshMoblink();
+                startNativeSrtla();
             } else {
-                Log.i("MainActivity", "POST_NOTIFICATIONS denied onRequestPermissionsResult");
-                Toast.makeText(this, "Notification permission denied", Toast.LENGTH_LONG).show();
+                showError("Local network permission is required to connect to LAN SRTLA server");
+                textStatus.setText("❌ Local network permission denied");
             }
         }
     }
     
-    // Check notification permission at app launch and request if necessary.
-    private void checkAndRequestNotificationPermissionOnLaunch() {
+    // Check runtime permissions at app launch (POST_NOTIFICATIONS on Android 13+,
+    // ACCESS_LOCAL_NETWORK on Android 17+) and request any missing ones together.
+    private void checkAndRequestStartupPermissionsOnLaunch() {
+        List<String> missingPermissions = new ArrayList<>();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                if (isRequestingNotificationPermission) {
-                    Log.i("MainActivity", "Notification permission request already in progress, skipping");
-                    return;
-                }
-                isRequestingNotificationPermission = true;
-                ActivityCompat.requestPermissions(
-                    this,
-                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                    REQUEST_CODE_POST_NOTIFICATIONS
-                );
-                return;
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                missingPermissions.add(Manifest.permission.POST_NOTIFICATIONS);
+            } else {
+                postStartupNotification();
             }
+        } else {
+            postStartupNotification();
         }
 
-        // Permission is granted or not required — post a lightweight startup notification that the
-        // service will later update (same channel and notification id as the service).
-        postStartupNotification();
+        if (LocalNetworkPermissionHelper.isLocalNetworkPermissionRequired()
+                && !LocalNetworkPermissionHelper.hasLocalNetworkPermission(this)) {
+            missingPermissions.add(LocalNetworkPermissionHelper.PERMISSION_ACCESS_LOCAL_NETWORK);
+        }
+
+        if (!missingPermissions.isEmpty()) {
+            if (isRequestingStartupPermissions) {
+                Log.i("MainActivity", "Startup permission request already in progress, skipping");
+                return;
+            }
+            isRequestingStartupPermissions = true;
+            ActivityCompat.requestPermissions(
+                this,
+                missingPermissions.toArray(new String[0]),
+                REQUEST_CODE_STARTUP_PERMISSIONS
+            );
+        }
     }
 
     // Post a small notification at app launch so the service can update it later using the same id.
@@ -427,6 +476,30 @@ public class MainActivity extends Activity {
                 return;
             }
             
+
+            // On Android 17+, a LAN SRTLA receiver host requires ACCESS_LOCAL_NETWORK;
+            // public internet receivers (e.g. Belabox Cloud) + localhost SRT input can proceed
+            // even if the user denied local network access.
+            if (!LocalNetworkPermissionHelper.hasLocalNetworkPermission(this)) {
+                if (LocalNetworkPermissionHelper.isLanHost(srtlaHost)) {
+                    showError("Local network permission is required for LAN SRTLA server " + srtlaHost);
+                    textStatus.setText("❌ Waiting for local network permission");
+                    if (!isRequestingStartupPermissions) {
+                        ActivityCompat.requestPermissions(
+                            this,
+                            new String[]{LocalNetworkPermissionHelper.PERMISSION_ACCESS_LOCAL_NETWORK},
+                            REQUEST_CODE_START_SRTLA_LOCAL_NETWORK
+                        );
+                    }
+                    return;
+                } else if (prefs.getBoolean("moblink_enabled", false)) {
+                    Toast.makeText(
+                        this,
+                        "Starting without Moblink relays (local network permission not granted)",
+                        Toast.LENGTH_LONG
+                    ).show();
+                }
+            }
 
             // Start the native SRTLA service
             NativeSrtlaService.startService(this, srtlaHost, srtlaPort, listenPort);

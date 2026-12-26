@@ -56,4 +56,31 @@ public class UrlAndConfigValidationTest {
         assertThrows(NumberFormatException.class, () -> MainActivity.isValidPort(""));
         assertThrows(NumberFormatException.class, () -> MainActivity.isValidPort("abc"));
     }
+
+    @Test
+    public void isLanHostIdentifiesPrivateLinkLocalAndMdnsHostsWhileExcludingPublicAndLoopback() {
+        // LAN / private IPv4, link-local, IPv6 ULA/link-local, and mDNS (.local)
+        assertTrue(LocalNetworkPermissionHelper.isLanHost("10.0.0.1"));
+        assertTrue(LocalNetworkPermissionHelper.isLanHost("172.16.0.1"));
+        assertTrue(LocalNetworkPermissionHelper.isLanHost("172.31.255.254"));
+        assertTrue(LocalNetworkPermissionHelper.isLanHost("192.168.1.10"));
+        assertTrue(LocalNetworkPermissionHelper.isLanHost("169.254.1.2"));
+        assertTrue(LocalNetworkPermissionHelper.isLanHost("receiver.local"));
+        assertTrue(LocalNetworkPermissionHelper.isLanHost("[fe80::1]"));
+        assertTrue(LocalNetworkPermissionHelper.isLanHost("fe80::1%wlan0"));
+        assertTrue(LocalNetworkPermissionHelper.isLanHost("fd12:3456::1"));
+
+        // Public hosts/IPs and on-device loopback do not require LAN receiver permission
+        assertFalse(LocalNetworkPermissionHelper.isLanHost(null));
+        assertFalse(LocalNetworkPermissionHelper.isLanHost(""));
+        assertFalse(LocalNetworkPermissionHelper.isLanHost("au.srt.belabox.net"));
+        assertFalse(LocalNetworkPermissionHelper.isLanHost("8.8.8.8"));
+        assertFalse(LocalNetworkPermissionHelper.isLanHost("172.15.0.1"));
+        assertFalse(LocalNetworkPermissionHelper.isLanHost("172.32.0.1"));
+        assertFalse(LocalNetworkPermissionHelper.isLanHost("192.167.1.1"));
+        assertFalse(LocalNetworkPermissionHelper.isLanHost("localhost"));
+        assertFalse(LocalNetworkPermissionHelper.isLanHost("127.0.0.1"));
+        assertFalse(LocalNetworkPermissionHelper.isLanHost("::1"));
+        assertFalse(LocalNetworkPermissionHelper.isLanHost("[::1]"));
+    }
 }
