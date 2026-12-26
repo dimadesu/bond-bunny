@@ -1,5 +1,7 @@
 plugins {
     id 'com.android.library'
+    // Pinned to 2.4.10 to stay aligned with LifeStreamer and StreamPack composite builds
+    //noinspection NewerVersionAvailable
     id 'org.jetbrains.kotlin.plugin.serialization' version '2.4.10'
 }
 
