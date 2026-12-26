@@ -433,6 +433,10 @@ public class SrtlaSender {
     // Socket helpers
     // -------------------------------------------------------------------------
 
+    // Intentional reflection on FileDescriptor.descriptor / setInt$(-1) to bind a native UDP
+    // socket FD to an Android Network (including Samsung cellular networks) and detach fdsan
+    // tracking before transferring ownership to native C code.
+    @SuppressLint("DiscouragedPrivateApi")
     private int createNetworkSocket(Network network) {
         try {
             // Create a native UDP socket using JNI

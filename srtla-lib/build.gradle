@@ -1,5 +1,7 @@
 plugins {
     id 'com.android.library'
+    // Pinned to 2.4.10 to stay aligned with LifeStreamer and StreamPack composite builds
+    //noinspection NewerVersionAvailable
     id 'org.jetbrains.kotlin.plugin.serialization' version '2.4.10'
 }
 
@@ -55,7 +57,7 @@ android {
 dependencies {
     // Moblink streamer: WebSocket server + JSON protocol
     implementation 'org.java-websocket:Java-WebSocket:1.6.1'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0'
 
     testImplementation 'junit:junit:4.13.2'
 }
