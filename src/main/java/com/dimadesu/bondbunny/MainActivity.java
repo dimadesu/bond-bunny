@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.text.TextWatcher;
 import android.text.Editable;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ScrollView;
@@ -212,11 +213,19 @@ public class MainActivity extends Activity {
         // Also check native SRTLA state
         updateNativeSrtlaUI();
 
-        // Restore scroll position after dynamic relays/stats views are repopulated
+        // Restore scroll position after dynamic relays/stats views are laid out
         if (pendingScrollY > 0) {
             final int targetScrollY = pendingScrollY;
             pendingScrollY = -1;
-            scrollMain.post(() -> scrollMain.scrollTo(0, targetScrollY));
+            scrollMain.getViewTreeObserver().addOnGlobalLayoutListener(
+                new ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        scrollMain.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        scrollMain.scrollTo(0, targetScrollY);
+                    }
+                }
+            );
         }
     }
     
