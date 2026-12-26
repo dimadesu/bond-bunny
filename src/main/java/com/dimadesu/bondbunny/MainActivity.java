@@ -12,6 +12,7 @@ import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.text.TextWatcher;
 import android.text.Editable;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ScrollView;
@@ -46,6 +47,8 @@ public class MainActivity extends Activity {
     private static final String PREF_STREAM_ID = "stream_id";
     private static final String PREF_AUTO_START = "auto_start_service";
     private static final String STATE_SCROLL_Y = "scroll_y";
+    private static final String STATE_ERROR_TEXT = "error_text";
+    private static final String STATE_ERROR_VISIBLE = "error_visible";
     
     private ScrollView scrollMain;
     private TextView textStatus;
@@ -85,6 +88,10 @@ public class MainActivity extends Activity {
         initViews();
         if (savedInstanceState != null) {
             pendingScrollY = savedInstanceState.getInt(STATE_SCROLL_Y, -1);
+            if (savedInstanceState.getBoolean(STATE_ERROR_VISIBLE, false)) {
+                textError.setText(savedInstanceState.getString(STATE_ERROR_TEXT, ""));
+                textError.setVisibility(View.VISIBLE);
+            }
         }
         initializeReceivers();
         // Request runtime permissions at app start (POST_NOTIFICATIONS on Android 13+,
@@ -161,6 +168,8 @@ public class MainActivity extends Activity {
         outState.putString("stream_id", getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(PREF_STREAM_ID, ""));
         outState.putBoolean("service_running", serviceRunning);
         outState.putInt(STATE_SCROLL_Y, scrollMain.getScrollY());
+        outState.putString(STATE_ERROR_TEXT, textError.getText().toString());
+        outState.putBoolean(STATE_ERROR_VISIBLE, textError.getVisibility() == View.VISIBLE);
     }
     
     @Override
