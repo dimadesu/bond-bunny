@@ -193,7 +193,8 @@ public final class SrtlaStatsView extends LinearLayout {
                 uiHandler.postDelayed(this, 1000); // Keep polling
             }
         };
-        uiHandler.post(statsUpdateRunnable);
+        // Run immediately so views are populated before first layout/scroll restore
+        statsUpdateRunnable.run();
     }
     
     public void stopStatsUpdates() {
